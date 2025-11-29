@@ -1,5 +1,6 @@
 const http = require('http')
 const { v4: uuid4 } = require('uuid')
+const errorHandler = require('./libs/errorHandler')
 const port = process.env.PORT || 3000
 const todos = []
 
@@ -20,24 +21,37 @@ function serverListener(request, response) {
 
   if (url === '/todos' && method === 'GET') {
     response.writeHead(200, header)
-    response.write(JSON.stringify(todos))
+    response.write(
+      JSON.stringify({
+        status: 'success',
+        data: todos,
+      })
+    )
     response.end()
   } else if (url === '/todos' && method === 'POST') {
     request.on('end', () => {
-      const title = JSON.parse(body).title
-      const todo = {
-        id: uuid4(),
-        title,
+      try {
+        const title = JSON.parse(body).title
+        if (title !== undefined) {
+          const todo = {
+            id: uuid4(),
+            title,
+          }
+          todos.push(todo)
+          response.writeHead(200, header)
+          response.write(
+            JSON.stringify({
+              status: 'success',
+              data: todos,
+            })
+          )
+          response.end()
+        } else {
+          errorHandler(response, header)
+        }
+      } catch (error) {
+        errorHandler(response, header)
       }
-      todos.push(todo)
-      response.writeHead(200, header)
-      response.write(
-        JSON.stringify({
-          status: 'success',
-          data: todos,
-        })
-      )
-      response.end()
     })
   } else if (method == 'OPTIONS') {
     response.writeHead(200, header)
