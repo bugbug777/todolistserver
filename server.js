@@ -53,7 +53,7 @@ function serverListener(request, response) {
         errorHandler(response, header)
       }
     })
-  } else if (url.startsWith('/todos/') && method === 'PUT') {
+  } else if (url.startsWith('/todos/') && method === 'PATCH') {
     request.on('end', () => {
       try {
         const title = JSON.parse(body).title
