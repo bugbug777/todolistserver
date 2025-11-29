@@ -53,6 +53,22 @@ function serverListener(request, response) {
         errorHandler(response, header)
       }
     })
+  } else if (url.startsWith('/todos/') && method == 'DELETE') {
+    const id = url.split('/').pop()
+    const index = todos.findIndex(el => el.id === id)
+    if (index !== -1) {
+      todos.splice(index, 1)
+      response.writeHead(200, header)
+      response.write(
+        JSON.stringify({
+          status: 'success',
+          data: todos,
+        })
+      )
+    } else {
+      errorHandler(response, header)
+    }
+    response.end()
   } else if (url === '/todos' && method == 'DELETE') {
     todos.length = 0
     response.writeHead(200, header)
