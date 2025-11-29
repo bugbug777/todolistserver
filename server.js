@@ -13,15 +13,32 @@ function serverListener(request, response) {
   }
   const url = request.url
   const method = request.method
-  const data = {
-    status: 'success',
-    data: todos,
-  }
+  let body = ''
+  request.on('data', (chunk) => {
+    body += chunk
+  })
 
-  if (url === '/' && method === 'GET') {
+  if (url === '/todos' && method === 'GET') {
     response.writeHead(200, header)
-    response.write(JSON.stringify(data))
+    response.write(JSON.stringify(todos))
     response.end()
+  } else if (url === '/todos' && method === 'POST') {
+    request.on('end', () => {
+      const title = JSON.parse(body).title
+      const todo = {
+        id: uuid4(),
+        title,
+      }
+      todos.push(todo)
+      response.writeHead(200, header)
+      response.write(
+        JSON.stringify({
+          status: 'success',
+          data: todos,
+        })
+      )
+      response.end()
+    })
   } else if (method == 'OPTIONS') {
     response.writeHead(200, header)
     response.end()
