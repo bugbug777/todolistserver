@@ -53,6 +53,16 @@ function serverListener(request, response) {
         errorHandler(response, header)
       }
     })
+  } else if (url === '/todos' && method == 'DELETE') {
+    todos.length = 0
+    response.writeHead(200, header)
+    response.write(
+      JSON.stringify({
+        status: 'success',
+        data: todos,
+      })
+    )
+    response.end()
   } else if (method == 'OPTIONS') {
     response.writeHead(200, header)
     response.end()
